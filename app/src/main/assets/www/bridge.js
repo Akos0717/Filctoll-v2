@@ -123,7 +123,7 @@
         { id: 3, subject: 'Digitális technika (G01)', name: '1. kis ZH', score: 15, maxScore: 20, date: dayStart - 2 * D },
       ],
       calendars: [
-        { id: 1, name: 'Neptun Órarend', account: 'akos@bme.hu', syncEnabled: true, upcomingCount: 14 },
+        { id: 1, name: 'Neptun Órarend', account: 'hallgato@example.com', syncEnabled: true, upcomingCount: 14 },
       ],
       feeds: [
         { id: 1, name: 'Neptun iCal', url: 'https://neptun.bme.hu/ical/demo.ics', lastSync: now - 1800000, lastError: null, upcomingCount: 14 },
