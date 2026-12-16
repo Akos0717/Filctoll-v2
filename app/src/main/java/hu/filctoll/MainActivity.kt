@@ -105,17 +105,17 @@ class MainActivity : ComponentActivity(), WebBridge.HostActions {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
         }
+        val savedDark = getSharedPreferences("ui_prefs", MODE_PRIVATE).getBoolean("dark_theme", false)
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#F0F4F9"))
+            setBackgroundColor(Color.parseColor(if (savedDark) "#111318" else "#F0F4F9"))
             overScrollMode = WebView.OVER_SCROLL_NEVER
             settings.apply {
                 javaScriptEnabled = true
@@ -142,6 +142,7 @@ class MainActivity : ComponentActivity(), WebBridge.HostActions {
         }
 
         setContentView(webView)
+        setSystemBarsTheme(savedDark)
 
         ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -345,6 +346,19 @@ class MainActivity : ComponentActivity(), WebBridge.HostActions {
 
     override fun pickCsvExportFile() {
         csvExportPicker.launch("hianyzasok-${LocalDate.now()}.csv")
+    }
+
+    override fun setSystemBarsTheme(dark: Boolean) {
+        getSharedPreferences("ui_prefs", MODE_PRIVATE).edit().putBoolean("dark_theme", dark).apply()
+        val bg = Color.parseColor(if (dark) "#111318" else "#F0F4F9")
+        window.decorView.setBackgroundColor(bg)
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(bg)
+        }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
     }
 
     private data class PartA(

@@ -87,10 +87,16 @@
     return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100).replace('.', ',');
   }
 
+  let lastNativeTheme = null;
+
   function applyTheme(hex) {
     document.documentElement.setAttribute('data-theme', ui.theme);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = ui.theme === 'dark' ? '#111318' : '#F0F4F9';
+    if (window.Filctoll && window.Filctoll.isNative && lastNativeTheme !== ui.theme) {
+      lastNativeTheme = ui.theme;
+      Filctoll.invoke('setSystemTheme', { dark: ui.theme === 'dark' });
+    }
     const key = (hex || '#0B57D0').toUpperCase();
     const tok = ACCENT_TOKENS[key] || ACCENT_TOKENS['#0B57D0'];
     const root = document.documentElement.style;

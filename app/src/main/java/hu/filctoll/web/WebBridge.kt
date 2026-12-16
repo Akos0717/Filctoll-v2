@@ -33,6 +33,7 @@ class WebBridge(
         fun pickBackupImportFile()
         fun pickBackupExportFile()
         fun pickCsvExportFile()
+        fun setSystemBarsTheme(dark: Boolean)
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -64,6 +65,7 @@ class WebBridge(
                 val hex = data.optString("hex", "")
                 runCatching { Color.parseColor(hex) }.onSuccess { vm.setAccentColor(it) }
             }
+            "setSystemTheme" -> host.setSystemBarsTheme(data.optBoolean("dark", false))
             "setTrackingWindow" -> {
                 val days = mutableSetOf<Int>()
                 val arr = data.optJSONArray("days") ?: JSONArray()
