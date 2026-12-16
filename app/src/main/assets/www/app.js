@@ -173,10 +173,12 @@
     if (!state) return;
     updateChrome();
 
+    const savedViewScroll = $viewRoot.scrollTop;
     if (ui.tab === 'home') renderHome();
     else if (ui.tab === 'calendar') renderCalendar();
     else if (ui.tab === 'subjects') renderSubjects();
     else if (ui.tab === 'exams') renderExams();
+    $viewRoot.scrollTop = savedViewScroll;
 
     if (ui.settingsOpen) renderSettings();
     if (ui.sheet) renderSheet();
@@ -656,6 +658,10 @@
     const p = state.permissions;
     const u = state.update;
 
+    const prevBody = $overlay.querySelector('.overlay-body');
+    const savedScroll = prevBody ? prevBody.scrollTop : 0;
+    const prevFeedUrl = ($overlay.querySelector('#feed-url-input') || {}).value || '';
+
     $overlay.classList.remove('hidden');
     $overlay.setAttribute('aria-hidden', 'false');
     $overlay.innerHTML = `
@@ -848,6 +854,12 @@
         </div>
       </div>
     `;
+    const newBody = $overlay.querySelector('.overlay-body');
+    if (newBody) newBody.scrollTop = savedScroll;
+    if (prevFeedUrl) {
+      const feedInp = $overlay.querySelector('#feed-url-input');
+      if (feedInp) feedInp.value = prevFeedUrl;
+    }
   }
 
   function permRow(label, ok, action) {
@@ -1088,7 +1100,9 @@
       `;
     }
 
+    const savedSheetScroll = $sheetPanel.scrollTop;
     $sheetPanel.innerHTML = body;
+    $sheetPanel.scrollTop = savedSheetScroll;
   }
 
   // =========================================================================
